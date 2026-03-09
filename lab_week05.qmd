@@ -1,0 +1,378 @@
+---
+title: "Week 5 Lab Exercise"
+subtitle: "Reshaping, Merging & Visualising Data"
+date: today
+date-format: MMMM D, YYYY
+format:
+  pdf:
+    toc: true
+    number-sections: true
+execute:
+  echo: true
+  message: false
+  warning: false
+---
+
+```{r}
+#| label: setup
+
+# Load packages here
+library(tidyverse)
+library(gapminder)
+```
+
+# Warm-Up: Getting Comfortable with the Data
+
+Before writing a single line of wrangling code, always get to know your data.
+
+**Task 1.1** -- Run the three lines below. What do they tell you? Write one sentence for each in the space provided.
+
+```{r}
+glimpse(gapminder)
+summary(gapminder)
+gapminder |> count(continent)
+```
+
+*Your answer here.*
+
+---
+
+**Task 1.2** -- How many distinct years are in the dataset? How many distinct countries? Use `n_distinct()` to find out.
+
+```{r}
+# your code here
+```
+
+---
+
+**Task 1.3** -- Filter the gapminder data to keep only observations from 2007. Assign the result to an object called `gap_2007`. How many rows does it have?
+
+```{r}
+# your code here
+```
+
+---
+
+# Reshaping: Wide and Long
+
+The gapminder data is already in long (tidy) format. In this section you will practice converting between wide and long manually to build intuition.
+
+**Task 2.1** -- Run the code below to create a small wide-format table. Inspect it.
+
+```{r}
+gap_wide <- gapminder |>
+  filter(
+    country %in% c("Germany", "France", "Poland", "Sweden"),
+    year %in% c(1997, 2002, 2007)
+  ) |>
+  select(country, year, lifeExp) |>
+  pivot_wider(
+    names_from = "year",
+    values_from = "lifeExp"
+  )
+
+gap_wide
+```
+
+---
+
+**Task 2.2** -- Now pivot `gap_wide` back to long format using `pivot_longer()`. The result should have columns `country`, `year`, and `lifeExp`. Assign it to `gap_long`.
+
+```{r}
+# your code here
+```
+
+*Hint: All columns except `country` need to be pivoted. Use `cols = -country`.*
+
+---
+
+**Task 2.3** -- After pivoting, `year` will be a character column. Convert it to an integer using `mutate()` and `as.integer()`.
+
+```{r}
+# your code here
+```
+
+---
+
+**Task 2.4 (Check)** -- Does `gap_long` look identical to the original filtered data from Task 2.1? Run a quick `glimpse()` and compare column types.
+
+```{r}
+# your code here
+```
+
+---
+
+# Joining Data
+
+**Task 3.1** -- Run the code below to create two small tibbles.
+
+```{r}
+countries <- tibble(
+  country = c("Germany", "France", "Poland", "Sweden", "Norway"),
+  continent = c("Europe", "Europe", "Europe", "Europe", "Europe"),
+  eu_member = c(TRUE, TRUE, TRUE, TRUE, FALSE)
+)
+
+pop_2007 <- gapminder |>
+  filter(year == 2007) |>
+  select(country, pop, gdpPercap)
+
+countries
+pop_2007 |> print(n = 5)
+```
+
+---
+
+**Task 3.2** -- Join `countries` to `pop_2007` using `left_join()`, matching on `country`. Assign the result to `joined`.
+
+```{r}
+# your code here
+```
+
+*After joining: does the number of rows match what you expected? Check with `nrow()`.*
+
+---
+
+**Task 3.3** -- Now try an `inner_join()` instead. How many rows does the result have, and why is it different from the `left_join()`?
+
+```{r}
+# your code here
+```
+
+*Your explanation here.*
+
+---
+
+**Task 3.4** -- One country in `countries` does not appear in `pop_2007`. Which one, and why? Use `anti_join()` to find it programmatically.
+
+```{r}
+# your code here
+```
+
+*Your answer here.*
+
+---
+
+# Missing Values
+
+**Task 4.1** -- Run the code below to introduce some missing values into a small dataset.
+
+```{r}
+gap_missing <- gapminder |>
+  filter(year == 2007, continent == "Europe") |>
+  select(country, lifeExp, gdpPercap) |>
+  # artificially introduce NAs for demonstration
+  mutate(
+    gdpPercap = if_else(gdpPercap > 30000, NA_real_, gdpPercap)
+  )
+
+glimpse(gap_missing)
+```
+
+---
+
+**Task 4.2** -- How many rows have a missing value in `gdpPercap`? Use `sum(is.na(...))` inside `summarise()`.
+
+```{r}
+# your code here
+```
+
+---
+
+**Task 4.3** -- Compute the mean of `gdpPercap`. What happens without `na.rm = TRUE`? What happens with it?
+
+```{r}
+# without na.rm
+gap_missing |> summarise(mean_gdp = mean(gdpPercap))
+
+# with na.rm
+# your code here
+```
+
+*Your explanation here.*
+
+---
+
+**Task 4.4** -- Filter `gap_missing` to show only the rows where `gdpPercap` is missing. Which countries are they?
+
+```{r}
+# your code here
+```
+
+---
+
+# A First ggplot
+
+**Task 5.1** -- Create a scatterplot of `gdpPercap` (x-axis) against `lifeExp` (y-axis) using the `gap_2007` object you created in Task 1.3. Colour the points by `continent`.
+
+```{r}
+# your code here
+```
+
+---
+
+**Task 5.2** -- The GDP axis is heavily right-skewed. Add `scale_x_log10()` to your plot. Does the relationship look more linear now?
+
+```{r}
+# your code here
+```
+
+---
+
+**Task 5.3** -- Add proper axis labels, a title, and a caption (data source: Gapminder) using `labs()`.
+
+```{r}
+# your code here
+```
+
+---
+
+**Task 5.4** -- Add `theme_bw()` to your plot. Then try `theme_minimal()` and `theme_classic()`. Which do you prefer for this kind of plot?
+
+```{r}
+# your code here
+```
+
+---
+
+**Task 5.5** -- Add a linear regression line using `geom_smooth(method = "lm", se = FALSE)`. Does the line fit well on the log scale?
+
+```{r}
+# your code here
+```
+
+---
+
+# Putting It Together: A Mini Pipeline
+
+**Task 6.1** -- Using the full `gapminder` dataset, compute the mean life expectancy **per continent per year**. Assign the result to `gap_summary`.
+
+```{r}
+# your code here
+```
+
+---
+
+**Task 6.2** -- Plot `gap_summary` as a line chart: year on the x-axis, mean life expectancy on the y-axis, one line per continent, coloured by continent. Add labels and a theme.
+
+```{r}
+# your code here
+```
+
+---
+
+**Task 6.3** -- The chart has five lines but the legend takes up space. Move the legend inside the plot by adding this to your `theme()` call:
+
+```r
+legend.position = c(0.15, 0.75)
+```
+
+Does it look better or worse? There is no right answer -- this is a design judgement.
+
+```{r}
+# your code here
+```
+
+---
+
+**Task 6.4** -- Produce a small summary table of mean life expectancy by continent in 2007 using `knitr::kable()`. Round to one decimal place and add a caption.
+
+```{r}
+library(knitr)
+
+# your code here
+```
+
+---
+
+# ⚡ Advanced Exercises
+
+*If you have finished the tasks above, try these. They go beyond today's material in small ways -- use `?function_name`, the tidyverse documentation, or ask.*
+
+---
+
+**Advanced 1 -- Faceting** 
+
+Repeat the line chart from Task 6.2, but instead of colouring by continent, use `facet_wrap(~ continent)`. Remove the legend (it is now redundant: `legend.position = "none"`). Which version communicates better?
+
+```{r}
+# your code here
+```
+
+---
+
+**Advanced 2 -- Ranking within groups**
+
+Using `gap_2007`, find the **top 3 countries by life expectancy within each continent**. 
+
+*Hint: `group_by()` + `slice_max(lifeExp, n = 3)`.*
+
+```{r}
+# your code here
+```
+
+---
+
+**Advanced 3 -- Labelled scatterplot**
+
+Install and load the `ggrepel` package. Repeat the scatterplot from Task 5.3, but instead of `geom_point()`, use `geom_text_repel(aes(label = country))` to label each point with its country name. Filter to one continent first to avoid overplotting.
+
+```{r}
+# install.packages("ggrepel")  # run once in the console, not here
+library(ggrepel)
+
+# your code here
+```
+
+---
+
+**Advanced 4 -- tabyl and adorn_totals**
+
+Using `gap_2007`, create a new variable `high_lifeexp` that is `TRUE` if life expectancy is above the global median and `FALSE` otherwise. Then use `tabyl(continent, high_lifeexp)` followed by `adorn_totals(c("row", "col"))` and `kable()` to produce a publication-ready cross-tabulation.
+
+```{r}
+library(janitor)
+
+# your code here
+```
+
+---
+
+**Advanced 5 -- Pivoting with multiple value columns**
+
+The code below creates a wider version of gapminder with both `lifeExp` and `gdpPercap` as value columns.
+
+```{r}
+gap_multi_wide <- gapminder |>
+  filter(
+    country %in% c("Germany", "France", "Poland"),
+    year %in% c(2002, 2007)
+  ) |>
+  select(country, year, lifeExp, gdpPercap) |>
+  pivot_wider(
+    names_from = "year",
+    values_from = c("lifeExp", "gdpPercap")
+  )
+
+gap_multi_wide
+```
+
+Now pivot it back to long format. You will need the `names_sep` argument in `pivot_longer()` to split the column names back into a `variable` column and a `year` column. Check `?pivot_longer` and experiment.
+
+```{r}
+# your code here
+```
+
+---
+
+**Advanced 6 -- Inline code**
+
+Write one sentence below that reports the number of countries in `gap_2007` and the median life expectancy, using inline R code so the numbers update automatically if the data changes.
+
+*Template:*
+
+The dataset contains `` `r "\u0060r n_distinct(gap_2007$country)\u0060"` `` countries. The median life expectancy in 2007 was `` `r "\u0060r median(gap_2007$lifeExp) |> round(1)\u0060"` `` years.
+
+*Now write your own sentence about a different variable:*
+
+---
